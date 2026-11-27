@@ -133,6 +133,16 @@ struct TheaterScreenSection: View {
 
     var body: some View {
         Section("Theater Screen") {
+            screenControls
+        }
+        #if os(visionOS)
+        Section("AI 3D") {
+            ai3DControls
+        }
+        #endif
+    }
+
+    @ViewBuilder private var screenControls: some View {
             HStack(spacing: 10) {
                 preset("Desk", width: 2.2, distance: 1.8, height: 1.1, curve: 0.2)
                 preset("Living Room", width: 4, distance: 3.2, height: 1.2, curve: 0.3)
@@ -173,10 +183,32 @@ struct TheaterScreenSection: View {
             } label: {
                 Label("Reset Screen", systemImage: "arrow.counterclockwise")
             }
-        }
     }
 
     #if os(visionOS)
+    /// AI 3D: on/off and the three feel controls.
+    @ViewBuilder private var ai3DControls: some View {
+        Toggle("AI 3D", isOn: $renderOptions.theater3D)
+        if renderOptions.theater3DUnavailable {
+            Text("AI 3D couldn't start on this device, so the picture stays flat.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if renderOptions.theater3D {
+            slider("3D Depth", $renderOptions.theater3DDepth, 0...3, "%")
+            slider("Pop-Out", $renderOptions.theater3DPop, 0...1, "%")
+            slider("Smoothing", $renderOptions.theater3DSmooth, 0...1, "%")
+            Button {
+                renderOptions.theater3DDepth = 1
+                renderOptions.theater3DPop = 0.4
+                renderOptions.theater3DSmooth = 0.3
+            } label: {
+                Label("Reset 3D", systemImage: "arrow.counterclockwise")
+            }
+        }
+        Text("Turns the flat picture into 3D with on-device AI depth. Depth sets how strong it is, Pop-Out how far things come out of the screen, Smoothing trades flicker for slower response. Text and HUD may show slight halos.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
     /// Lying back: angle presets, a fine slider and Recenter.
     @ViewBuilder private var reclineControls: some View {
         HStack(spacing: 10) {

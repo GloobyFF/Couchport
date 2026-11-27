@@ -61,6 +61,10 @@ targets:
     templates: [CouchportApp]
     platform: visionOS
     deploymentTarget: "26.0"
+    # visionOS-only resources: the AI 3D depth model (ZipDepth, MIT) and the
+    # per-eye screen material. Arrays merge with the template's sources.
+    sources:
+      - path: Resources-visionOS
     dependencies:
       - sdk: WebKit.framework
     settings:

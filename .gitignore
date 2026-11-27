@@ -11,3 +11,4 @@ xcuserdata/
 *.xcodeproj/
 # Copied by Tools/build_libchiaki_visionos.sh from the libraries it builds
 Resources/Licenses/LICENSE-*.txt
+!Resources/Licenses/LICENSE-ZipDepth.txt

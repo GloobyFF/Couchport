@@ -16475,6 +16475,374 @@
           }
         }
       }
+    },
+    "AI 3D": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 3D"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 3D"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-3D"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D con IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D par IA"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 3D"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 3D"
+          }
+        }
+      }
+    },
+    "3D Depth": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 强度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 強度"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-Tiefe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profundidad 3D"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondeur 3D"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D の強さ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 깊이"
+          }
+        }
+      }
+    },
+    "Pop-Out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出屏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出屏"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herausragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida de pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaillissement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飛び出し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "튀어나옴"
+          }
+        }
+      }
+    },
+    "Smoothing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平滑"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平滑"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glättung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suavizado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lissage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スムージング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부드럽게"
+          }
+        }
+      }
+    },
+    "Reset 3D": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置 3D"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設 3D"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D zurücksetzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer 3D"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser la 3D"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D をリセット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 재설정"
+          }
+        }
+      }
+    },
+    "AI 3D couldn't start on this device, so the picture stays flat.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 3D 无法在此设备上启动，画面保持平面。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 3D 無法在此裝置上啟動，畫面保持平面。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-3D konnte auf diesem Gerät nicht starten, das Bild bleibt flach."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El 3D con IA no pudo iniciarse en este dispositivo, así que la imagen sigue plana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La 3D par IA n’a pas pu démarrer sur cet appareil ; l’image reste plate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末では AI 3D を開始できなかったため、映像は平面のままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 AI 3D를 시작할 수 없어 화면이 평면으로 유지됩니다."
+          }
+        }
+      }
+    },
+    "Turns the flat picture into 3D with on-device AI depth. Depth sets how strong it is, Pop-Out how far things come out of the screen, Smoothing trades flicker for slower response. Text and HUD may show slight halos.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用设备端 AI 估算深度，把平面画面变成 3D。「3D 强度」决定立体感强弱，「出屏」决定物体从屏幕里凸出多少，「平滑」越高闪烁越少、跟随越慢。文字和 HUD 边缘可能有轻微光晕。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用裝置端 AI 估算深度，把平面畫面變成 3D。「3D 強度」決定立體感強弱，「出屏」決定物體從螢幕凸出多少，「平滑」越高閃爍越少、跟隨越慢。文字和 HUD 邊緣可能有輕微光暈。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macht das flache Bild mit KI-Tiefe auf dem Gerät dreidimensional. Tiefe bestimmt die Stärke, Herausragen, wie weit Dinge aus dem Bildschirm kommen, Glättung tauscht Flimmern gegen langsamere Reaktion. Text und HUD können leichte Säume zeigen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convierte la imagen plana en 3D con profundidad calculada por IA en el dispositivo. Profundidad fija la intensidad, Salida de pantalla cuánto sobresalen los objetos y Suavizado cambia parpadeo por una respuesta más lenta. El texto y el HUD pueden mostrar ligeros halos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transforme l’image plate en 3D grâce à une profondeur calculée par IA sur l’appareil. Profondeur règle l’intensité, Jaillissement à quel point les objets sortent de l’écran, Lissage échange le scintillement contre une réaction plus lente. Le texte et le HUD peuvent présenter de légers halos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末上の AI で奥行きを推定し、平面の映像を 3D にします。「3D の強さ」で立体感、「飛び出し」で画面から出てくる量、「スムージング」でちらつきと追従の速さを調整します。文字や HUD の縁にわずかなにじみが出ることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 내 AI가 깊이를 추정해 평면 화면을 3D로 바꿉니다. 깊이는 입체감의 강도, 튀어나옴은 화면 밖으로 나오는 정도, 부드럽게는 깜빡임과 반응 속도의 균형을 조절합니다. 텍스트와 HUD 주변에 약간의 번짐이 보일 수 있습니다."
+          }
+        }
+      }
+    },
+    "Turns the picture into 3D with on-device AI depth. Adjust it in Screen.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用设备端 AI 深度把画面变成 3D，可在「屏幕」里调节。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用裝置端 AI 深度把畫面變成 3D，可在「螢幕」裡調整。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macht das Bild mit KI-Tiefe auf dem Gerät dreidimensional. Anpassen unter „Bildschirm“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convierte la imagen en 3D con profundidad por IA en el dispositivo. Ajústalo en Pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transforme l’image en 3D grâce à une profondeur IA sur l’appareil. Réglages dans Écran."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末上の AI 奥行きで映像を 3D にします。「スクリーン」で調整できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 내 AI 깊이로 화면을 3D로 바꿉니다. 화면에서 조절하세요."
+          }
+        }
+      }
     }
   },
   "version": "1.2"

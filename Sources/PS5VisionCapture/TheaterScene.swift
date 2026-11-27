@@ -87,12 +87,36 @@ final class TheaterScene {
 
     private var touchCursor: ModelEntity?
 
+    // MARK: AI 3D
+
+    /// Created the first time AI 3D is switched on (loads the model).
+    private var depthEstimator: DepthEstimator?
+    private let stereoPipeline: MTLComputePipelineState?
+    private let library: MTLLibrary?
+    /// Latest smoothed depth map (r16Float, model size), 0 far … 1 near.
+    private var depthTexture: MTLTexture?
+    private var haveDepth = false
+    /// Side-by-side left|right picture written by `stereoWarp`.
+    private var stereoTexture: LowLevelTexture?
+    /// Per-eye material (StereoScreen.usda) and the plain one it replaces.
+    private var stereoMaterial: ShaderGraphMaterial?
+    private var monoMaterial: UnlitMaterial?
+    private var stereoMaterialLoading = false
+    private var stereoMaterialFailed = false
+    private var showingStereo = false
+
     init(renderer: MetalVideoRenderer, options: RenderOptions) {
         self.renderer = renderer
         self.options = options
         self.device = renderer.metalDevice
         self.commandQueue = device.makeCommandQueue()
         let library = try? device.makeDefaultLibrary(bundle: .main)
+        self.library = library
+        if let fn = library?.makeFunction(name: "stereoWarp") {
+            stereoPipeline = try? device.makeComputePipelineState(function: fn)
+        } else {
+            stereoPipeline = nil
+        }
         if let fn = library?.makeFunction(name: "theaterReflection") {
             reflectionPipeline = try? device.makeComputePipelineState(function: fn)
         } else {
@@ -205,6 +229,9 @@ final class TheaterScene {
             if reflection?.isEnabled == true {
                 encodeReflection(from: dest, commandBuffer: commandBuffer)
             }
+            update3D(source: dest, commandBuffer: commandBuffer)
+        } else if !options.theater3D {
+            setStereo(false)
         }
         commandBuffer.commit()
         applyScreenGeometryIfNeeded()
@@ -386,6 +413,116 @@ final class TheaterScene {
         encoder.endEncoding()
     }
 
+    // MARK: AI 3D
+
+    /// Runs depth on this frame (rate-limited, never waits), picks up the
+    /// newest map, and writes the left|right pair. Falls back to the flat
+    /// picture until a map exists or if anything is missing.
+    private func update3D(source: MTLTexture, commandBuffer: MTLCommandBuffer) {
+        guard options.theater3D, !options.theater3DUnavailable else {
+            setStereo(false)
+            if haveDepth {
+                // Start fresh next time instead of easing in from an old scene.
+                haveDepth = false
+                depthEstimator?.reset()
+            }
+            return
+        }
+        if depthEstimator == nil {
+            depthEstimator = DepthEstimator(device: device, library: library)
+        }
+        guard let estimator = depthEstimator else { return }
+        if estimator.failed || stereoPipeline == nil || stereoMaterialFailed {
+            options.theater3DUnavailable = true
+            setStereo(false)
+            return
+        }
+        estimator.smoothing = options.theater3DSmooth
+        estimator.submit(source: source, commandBuffer: commandBuffer)
+
+        if depthTexture == nil {
+            let d = MTLTextureDescriptor.texture2DDescriptor(
+                pixelFormat: .r16Float, width: DepthEstimator.inputWidth,
+                height: DepthEstimator.inputHeight, mipmapped: false)
+            d.usage = [.shaderRead]
+            d.storageMode = .shared
+            depthTexture = device.makeTexture(descriptor: d)
+        }
+        if let depthTexture, estimator.takeMap(into: depthTexture) { haveDepth = true }
+
+        ensureStereoResources(width: source.width, height: source.height)
+        guard haveDepth, let pipeline = stereoPipeline, let depthTexture,
+              let stereo = stereoTexture, stereoMaterial != nil,
+              let encoder = commandBuffer.makeComputeCommandEncoder() else {
+            setStereo(false)
+            return
+        }
+        let out = stereo.replace(using: commandBuffer)
+        // Strength 1 = up to 1 % of the picture width between the eyes.
+        var params = SIMD4<Float>(0.5 * 0.010 * max(0, min(3, options.theater3DDepth)),
+                                  1 - max(0, min(1, options.theater3DPop)),
+                                  0.03, 0)
+        encoder.setComputePipelineState(pipeline)
+        encoder.setTexture(source, index: 0)
+        encoder.setTexture(depthTexture, index: 1)
+        encoder.setTexture(out, index: 2)
+        encoder.setBytes(&params, length: MemoryLayout<SIMD4<Float>>.size, index: 0)
+        Self.dispatch(encoder, pipeline, out)
+        encoder.endEncoding()
+        if out.mipmapLevelCount > 1, let blit = commandBuffer.makeBlitCommandEncoder() {
+            blit.generateMipmaps(for: out)
+            blit.endEncoding()
+        }
+        setStereo(true)
+    }
+
+    /// Side-by-side texture (twice the width) and the per-eye material,
+    /// loaded once per screen size.
+    private func ensureStereoResources(width: Int, height: Int) {
+        if stereoTexture == nil {
+            var d = LowLevelTexture.Descriptor(
+                pixelFormat: .rgba16Float, width: width * 2, height: height,
+                textureUsage: [.shaderRead, .shaderWrite])
+            d.mipmapLevelCount = Int(log2(Double(max(width * 2, height)))) + 1
+            stereoTexture = try? LowLevelTexture(descriptor: d)
+        }
+        guard stereoMaterial == nil, !stereoMaterialLoading, !stereoMaterialFailed,
+              let stereoTexture, let res = try? TextureResource(from: stereoTexture) else { return }
+        stereoMaterialLoading = true
+        let aspect = Float(width) / Float(max(height, 1))
+        let size = currentSize
+        Task { @MainActor [weak self] in
+            do {
+                var m = try await ShaderGraphMaterial(named: "/Root/StereoScreen",
+                                                      from: "StereoScreen.usda", in: .main)
+                try m.setParameter(name: "StereoTexture", value: .textureResource(res))
+                if let mask = Self.edgeMask(aspect: aspect) {
+                    try m.setParameter(name: "MaskTexture", value: .textureResource(mask))
+                }
+                m.faceCulling = .none
+                guard let self, self.currentSize == size else { return }
+                self.stereoMaterial = m
+                self.stereoMaterialLoading = false
+            } catch {
+                guard let self else { return }
+                self.stereoMaterialLoading = false
+                self.stereoMaterialFailed = true
+                print("[AI3D] StereoScreen material failed: \(error)")
+            }
+        }
+    }
+
+    private func setStereo(_ on: Bool) {
+        guard on != showingStereo, let screen else { return }
+        if on, let stereoMaterial {
+            screen.model?.materials = [stereoMaterial]
+            showingStereo = true
+        } else if !on, let monoMaterial {
+            screen.model?.materials = [monoMaterial]
+            showingStereo = false
+        }
+    }
+
     private static func dispatch(_ encoder: MTLComputeCommandEncoder,
                                  _ pipeline: MTLComputePipelineState, _ out: MTLTexture) {
         let tw = pipeline.threadExecutionWidth
@@ -499,6 +636,14 @@ final class TheaterScene {
         if let mask = Self.edgeMask(aspect: aspectRatio) {
             material.blending = .transparent(opacity: .init(scale: 1, texture: .init(mask)))
         }
+        monoMaterial = material
+        // AI 3D: the stereo texture follows the picture size.
+        stereoTexture = nil
+        stereoMaterial = nil
+        stereoMaterialLoading = false
+        showingStereo = false
+        haveDepth = false
+        depthEstimator?.reset()
 
         let aspect = Float(width) / Float(max(height, 1))
         let w = options.theaterWidth

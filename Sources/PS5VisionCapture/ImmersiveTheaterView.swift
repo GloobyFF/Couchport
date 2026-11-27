@@ -280,6 +280,12 @@ private struct FloatingTheaterControls: View {
                 renderOptions.theaterReflection.toggle()
             }
             .help("Floor Reflection")
+            DockButton(title: "AI 3D", icon: "cube.transparent",
+                       isOn: renderOptions.theater3D && !renderOptions.theater3DUnavailable) {
+                markInteraction()
+                renderOptions.theater3D.toggle()
+            }
+            .help("Turns the picture into 3D with on-device AI depth. Adjust it in Screen.")
             DockButton(title: "Hide Hands", icon: "hand.raised.slash",
                               isOn: app.theaterHideHands) {
                 markInteraction()

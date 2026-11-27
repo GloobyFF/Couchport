@@ -410,3 +410,75 @@ kernel void theaterWater(texture2d<float, access::write> dst  [[texture(0)]],
     float v = saturate(crest * 0.9) * fade;
     dst.write(float4(v, v, v, v), gid);
 }
+
+// MARK: - AI 3D (theater, visionOS)
+
+static float3 ai3dLinearToSrgb(float3 c) {
+    c = saturate(c);
+    return select(1.055 * pow(c, 1.0 / 2.4) - 0.055, c * 12.92, c <= 0.0031308);
+}
+
+// Shrinks the theater picture (sRGB texture with mips, sampled as linear) to
+// the depth model's input size and writes it gamma-encoded, as photos are.
+kernel void depthDownsample(texture2d<float, access::sample> src [[texture(0)]],
+                            texture2d<float, access::write>  dst [[texture(1)]],
+                            constant float &lod                   [[buffer(0)]],
+                            uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= dst.get_width() || gid.y >= dst.get_height()) return;
+    constexpr sampler s(filter::linear, mip_filter::linear, address::clamp_to_edge);
+    float2 uv = (float2(gid) + 0.5) / float2(dst.get_width(), dst.get_height());
+    float3 c = src.sample(s, uv, level(lod)).rgb;
+    dst.write(float4(ai3dLinearToSrgb(c), 1.0), gid);
+}
+
+struct StereoParams {
+    float halfSep;      // half the max disparity, as a fraction of the eye width
+    float convergence;  // depth (0 far .. 1 near) that sits on the screen plane
+    float edgeFade;     // shift fades to zero over this much of each side
+    float pad;
+};
+
+// Depth-image-based rendering into a side-by-side texture: left eye in the
+// left half, right eye in the right half. Backward search: for each output
+// pixel, scan the source pixels that could land here and keep the nearest,
+// so every pixel is written once and near surfaces win where two meet.
+// A source pixel at x with depth d shows in an eye at
+//     x + sign * halfSep * (d - convergence),   sign = +1 left, -1 right.
+kernel void stereoWarp(texture2d<float, access::sample> src   [[texture(0)]],
+                       texture2d<float, access::sample> depth [[texture(1)]],
+                       texture2d<float, access::write>  dst   [[texture(2)]],
+                       constant StereoParams &p               [[buffer(0)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    uint w2 = dst.get_width(), h = dst.get_height();
+    if (gid.x >= w2 || gid.y >= h) return;
+    uint eyeW = w2 / 2;
+    bool right = gid.x >= eyeW;
+    float px = float(right ? gid.x - eyeW : gid.x);
+    constexpr sampler s(filter::linear, address::clamp_to_edge);
+    float x = (px + 0.5) / float(eyeW);
+    float y = (float(gid.y) + 0.5) / float(h);
+    float sgn = right ? -1.0 : 1.0;
+
+    float fade = saturate(min(x, 1.0 - x) / max(p.edgeFade, 1e-4));
+    float hs = p.halfSep * fade;
+    if (hs * float(eyeW) < 0.25) {
+        dst.write(float4(src.sample(s, float2(x, y), level(0)).rgb, 1.0), gid);
+        return;
+    }
+    const int kSteps = 24;
+    float start = x - sgn * hs * (1.0 - p.convergence);
+    float stepUv = hs / float(kSteps - 1);
+    float tol = stepUv * 0.75;
+    float bestX = x, bestD = -1.0, bestErr = 1e9, fallbackX = x;
+    for (int k = 0; k < kSteps; ++k) {
+        float xs = start + sgn * stepUv * float(k);
+        float d = depth.sample(s, float2(xs, y)).r;
+        float err = abs(xs + sgn * hs * (d - p.convergence) - x);
+        if (err <= tol && d > bestD) { bestD = d; bestX = xs; }
+        if (err < bestErr) { bestErr = err; fallbackX = xs; }
+    }
+    float xs = bestD >= 0.0 ? bestX : fallbackX;
+    // One fixed-point step onto the exact sub-step position.
+    xs = x - sgn * hs * (depth.sample(s, float2(xs, y)).r - p.convergence);
+    dst.write(float4(src.sample(s, float2(saturate(xs), y), level(0)).rgb, 1.0), gid);
+}

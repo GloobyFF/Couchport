@@ -228,6 +228,8 @@ struct ThirdPartyComponent: Identifiable {
               url: "https://github.com/tsuraan/Jerasure"),
         .init(name: "GF-Complete", license: "BSD-3-Clause",
               url: "https://github.com/ceph/gf-complete"),
+        .init(name: "ZipDepth (AI 3D depth model)", license: "MIT",
+              url: "https://github.com/fabiotosi92/ZipDepth"),
     ]
 }
 

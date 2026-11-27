@@ -28,6 +28,7 @@ the ChiakiShim C API and the Couchport Pro purchase code.
 | nanopb | zlib | https://github.com/nanopb/nanopb |
 | Jerasure | BSD-3-Clause | https://github.com/tsuraan/Jerasure |
 | GF-Complete | BSD-3-Clause | https://github.com/ceph/gf-complete |
+| ZipDepth (visionOS AI 3D; `Resources-visionOS/ZipDepth.mlpackage`, converted from `zipdepth_base_npu.pth`, commit 91f3fd2) | MIT | https://github.com/fabiotosi92/ZipDepth |
 
 The exact versions are whatever the pinned Pylux commit and its submodules /
 FetchContent declarations resolve to. `Tools/build_libchiaki_visionos.sh`

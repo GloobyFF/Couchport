@@ -1,0 +1,96 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+# AI 3D screen material (Couchport). One side-by-side texture: left eye in
+# the left half, right eye in the right half. The Camera Index Switch shows
+# each eye its own half; the edge mask gives the screen its rounded corners.
+# TheaterScene sets StereoTexture and MaskTexture at runtime.
+def Xform "Root"
+{
+    def Material "StereoScreen"
+    {
+        asset inputs:StereoTexture
+        asset inputs:MaskTexture
+        token outputs:mtlx:surface.connect = </Root/StereoScreen/Surface.outputs:out>
+        token outputs:realitykit:vertex
+
+        def Shader "Surface"
+        {
+            uniform token info:id = "ND_realitykit_unlit_surfaceshader"
+            bool inputs:applyPostProcessToneMap = 0
+            color3f inputs:color.connect = </Root/StereoScreen/EyeSwitch.outputs:out>
+            bool inputs:hasPremultipliedAlpha = 0
+            float inputs:opacity.connect = </Root/StereoScreen/MaskImage.outputs:out>
+            token outputs:out
+        }
+
+        def Shader "UV"
+        {
+            uniform token info:id = "ND_texcoord_vector2"
+            int inputs:index = 0
+            float2 outputs:out
+        }
+
+        def Shader "LeftUV"
+        {
+            uniform token info:id = "ND_multiply_vector2"
+            float2 inputs:in1.connect = </Root/StereoScreen/UV.outputs:out>
+            float2 inputs:in2 = (0.5, 1)
+            float2 outputs:out
+        }
+
+        def Shader "RightUV"
+        {
+            uniform token info:id = "ND_add_vector2"
+            float2 inputs:in1.connect = </Root/StereoScreen/LeftUV.outputs:out>
+            float2 inputs:in2 = (0.5, 0)
+            float2 outputs:out
+        }
+
+        def Shader "LeftImage"
+        {
+            uniform token info:id = "ND_image_color3"
+            asset inputs:file.connect = </Root/StereoScreen.inputs:StereoTexture>
+            string inputs:filtertype = "linear"
+            float2 inputs:texcoord.connect = </Root/StereoScreen/LeftUV.outputs:out>
+            string inputs:uaddressmode = "clamp"
+            string inputs:vaddressmode = "clamp"
+            color3f outputs:out
+        }
+
+        def Shader "RightImage"
+        {
+            uniform token info:id = "ND_image_color3"
+            asset inputs:file.connect = </Root/StereoScreen.inputs:StereoTexture>
+            string inputs:filtertype = "linear"
+            float2 inputs:texcoord.connect = </Root/StereoScreen/RightUV.outputs:out>
+            string inputs:uaddressmode = "clamp"
+            string inputs:vaddressmode = "clamp"
+            color3f outputs:out
+        }
+
+        def Shader "EyeSwitch"
+        {
+            uniform token info:id = "ND_realitykit_geometry_switch_cameraindex_color3"
+            color3f inputs:left.connect = </Root/StereoScreen/LeftImage.outputs:out>
+            color3f inputs:mono.connect = </Root/StereoScreen/LeftImage.outputs:out>
+            color3f inputs:right.connect = </Root/StereoScreen/RightImage.outputs:out>
+            color3f outputs:out
+        }
+
+        def Shader "MaskImage"
+        {
+            uniform token info:id = "ND_image_float"
+            asset inputs:file.connect = </Root/StereoScreen.inputs:MaskTexture>
+            string inputs:filtertype = "linear"
+            float2 inputs:texcoord.connect = </Root/StereoScreen/UV.outputs:out>
+            string inputs:uaddressmode = "clamp"
+            string inputs:vaddressmode = "clamp"
+            float outputs:out
+        }
+    }
+}

@@ -95,6 +95,18 @@ final class RenderOptions: ObservableObject {
     @Published var theaterRecline: Float = 0 { didSet { save() } }
     /// Pinch and drag on the theater screen drives the console touchpad.
     @Published var theaterTouchpad: Bool = true { didSet { save() } }
+    /// AI 3D: per-frame depth (ZipDepth on the Neural Engine) turns the flat
+    /// picture into a left/right pair on the theater screen. visionOS only.
+    @Published var theater3D: Bool = false { didSet { save() } }
+    /// Depth strength, 0...3 (1 = the default separation).
+    @Published var theater3DDepth: Float = 1 { didSet { save() } }
+    /// Pop-out, 0...1: how much of the scene comes in front of the screen
+    /// (0 = everything behind it). The screen plane sits at depth 1 − popOut.
+    @Published var theater3DPop: Float = 0.4 { didSet { save() } }
+    /// Temporal smoothing of the depth, 0...1 (more = steadier, slower).
+    @Published var theater3DSmooth: Float = 0.3 { didSet { save() } }
+    /// Set when AI 3D cannot run (model or material failed to load). Not saved.
+    @Published var theater3DUnavailable = false
 
     // Manual image flips, applied at the YCbCr→RGB stage so both the window
     // and theater paths stay consistent. A safety net for capture cards that
@@ -165,6 +177,10 @@ final class RenderOptions: ObservableObject {
         d.set(theaterReflectionGap, forKey: "theaterReflectionGap")
         d.set(theaterRecline, forKey: "theaterRecline")
         d.set(theaterTouchpad, forKey: "theaterTouchpad")
+        d.set(theater3D, forKey: "theater3D")
+        d.set(theater3DDepth, forKey: "theater3DDepth")
+        d.set(theater3DPop, forKey: "theater3DPop")
+        d.set(theater3DSmooth, forKey: "theater3DSmooth")
         d.set(flipHorizontal, forKey: "flipHorizontal")
         d.set(flipVertical, forKey: "flipVertical")
         d.set(colorMatrix.rawValue, forKey: "colorMatrix")
@@ -201,6 +217,10 @@ final class RenderOptions: ObservableObject {
         }
         theaterRecline = d.float(forKey: "theaterRecline")
         if d.object(forKey: "theaterTouchpad") != nil { theaterTouchpad = d.bool(forKey: "theaterTouchpad") }
+        theater3D = d.bool(forKey: "theater3D")
+        if d.object(forKey: "theater3DDepth") != nil { theater3DDepth = max(0, min(3, d.float(forKey: "theater3DDepth"))) }
+        if d.object(forKey: "theater3DPop") != nil { theater3DPop = max(0, min(1, d.float(forKey: "theater3DPop"))) }
+        if d.object(forKey: "theater3DSmooth") != nil { theater3DSmooth = max(0, min(1, d.float(forKey: "theater3DSmooth"))) }
         flipHorizontal = d.bool(forKey: "flipHorizontal")
         flipVertical = d.bool(forKey: "flipVertical")
         if let v = d.string(forKey: "colorMatrix"), let m = ColorMatrix(rawValue: v) { colorMatrix = m }
